@@ -53,11 +53,11 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
   };
 
   return (
-    <Card 
+    <Card
       className={`note-card-bootstrap position-relative ${textColorClass}`}
-      style={{ 
-        backgroundColor: note.color || '#fff', 
-        cursor: 'pointer' 
+      style={{
+        backgroundColor: note.color || '#fff',
+        cursor: 'pointer'
       }}
       onClick={(e) => {
         if (note.isTrash) return;
@@ -71,8 +71,8 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
               <HighlightText text={note.title} highlight={searchQuery} />
             </Card.Title>
           )}
-          <Button 
-            variant="link" 
+          <Button
+            variant="link"
             className={`p-1 rounded-circle border-0 ${textColorClass} ms-auto opacity-hover`}
             onClick={(e) => { e.stopPropagation(); if (onPin) onPin(note._id); }}
             title={note.isPinned ? "Unpin note" : "Pin note"}
@@ -81,28 +81,56 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
           </Button>
         </div>
 
-        <Card.Text className="small mb-0" style={{ whiteSpace: 'pre-wrap' }}>
-          <HighlightText text={note.description} highlight={searchQuery} isHtml={true} />
-        </Card.Text>
+        {note.items && note.items.length > 0 ? (
+          <div className="checklist-container mb-2">
+            {note.items.map((item, idx) => (
+              <div key={idx} className="d-flex align-items-center mb-1">
+                <Form.Check
+                  type="checkbox"
+                  checked={item.isChecked}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    const newItems = [...note.items];
+                    newItems[idx].isChecked = e.target.checked;
+                    onUpdate(note._id, { items: newItems });
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="me-2"
+                />
+                <span style={{
+                  textDecoration: item.isChecked ? 'line-through' : 'none',
+                  opacity: item.isChecked ? 0.6 : 1,
+                  fontSize: '0.9rem'
+                }}>
+                  <HighlightText text={item.text} highlight={searchQuery} />
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Card.Text className="small mb-0" style={{ whiteSpace: 'pre-wrap' }}>
+            <HighlightText text={note.description} highlight={searchQuery} isHtml={true} />
+          </Card.Text>
+        )}
 
         {note.labels && note.labels.length > 0 && (
           <div className="mt-2 d-flex flex-wrap gap-1">
             {note.labels.map((label) => (
               label && (
-                <Badge 
-                  key={label._id || label} 
-                  pill 
-                  bg="light" 
-                  text="dark" 
+                <Badge
+                  key={label._id || label}
+                  pill
+                  bg="light"
+                  text="dark"
                   className="border-0 px-2 py-1 d-flex align-items-center fw-normal"
                   style={{ fontSize: '0.7rem', backgroundColor: 'rgba(0,0,0,0.05)' }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <span className="me-1">{label.name || 'Label'}</span>
-                  <X 
-                    size={10} 
-                    className="cursor-pointer" 
-                    onClick={(e) => { e.stopPropagation(); handleLabelToggle(label._id || label); }} 
+                  <X
+                    size={10}
+                    className="cursor-pointer"
+                    onClick={(e) => { e.stopPropagation(); handleLabelToggle(label._id || label); }}
                   />
                 </Badge>
               )
@@ -124,8 +152,8 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
             </>
           ) : (
             <>
-              <Dropdown 
-                className="d-inline" 
+              <Dropdown
+                className="d-inline"
                 onClick={(e) => e.stopPropagation()}
                 show={activeDropdown === 'color'}
                 onToggle={(isOpen) => handleDropdownToggle('color', isOpen)}
@@ -136,9 +164,9 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
                 <Dropdown.Menu className="p-1 min-w-auto shadow border-0" style={{ borderRadius: '8px' }}>
                   <div className="d-flex flex-wrap gap-1 p-2" style={{ width: '130px' }}>
                     {colors.map((c) => (
-                      <div 
-                        key={c.name} 
-                        className={`rounded-circle border cursor-pointer`} 
+                      <div
+                        key={c.name}
+                        className={`rounded-circle border cursor-pointer`}
                         style={{ backgroundColor: c.hex, width: '25px', height: '25px' }}
                         title={c.name}
                         onClick={(e) => { e.stopPropagation(); onColorChange(note._id, c.hex); setActiveDropdown(null); }}
@@ -148,20 +176,21 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
                 </Dropdown.Menu>
               </Dropdown>
 
-              <Dropdown 
-                className="d-inline" 
+              <Dropdown
+                className="d-inline"
                 onClick={(e) => e.stopPropagation()}
                 show={activeDropdown === 'label'}
                 onToggle={(isOpen) => handleDropdownToggle('label', isOpen)}
+                autoClose="outside"
               >
                 <Dropdown.Toggle as={Button} variant="link" size="sm" className={`p-2 border-0 ${textColorClass} no-caret shadow-none`}>
                   <Tag size={16} />
                 </Dropdown.Toggle>
                 <Dropdown.Menu className="p-2 shadow border-0" style={{ minWidth: '200px', borderRadius: '8px' }}>
-                  <Form.Control 
-                    size="sm" 
-                    placeholder="Enter label name" 
-                    className="mb-2 shadow-none border-0 border-bottom rounded-0" 
+                  <Form.Control
+                    size="sm"
+                    placeholder="Enter label name"
+                    className="mb-2 shadow-none border-0 border-bottom rounded-0"
                     value={labelSearch}
                     onChange={(e) => setLabelSearch(e.target.value)}
                     onClick={(e) => e.stopPropagation()}
@@ -170,11 +199,11 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
                     {(allLabels || []).filter(l => l?.name?.toLowerCase().includes(labelSearch.toLowerCase())).map(label => {
                       const isChecked = note.labels && note.labels.some(nl => (nl._id || nl) === label._id);
                       return (
-                        <Form.Check 
-                          key={label._id} 
-                          type="checkbox" 
-                          label={label.name} 
-                          checked={isChecked} 
+                        <Form.Check
+                          key={label._id}
+                          type="checkbox"
+                          label={label.name}
+                          checked={isChecked}
                           onChange={() => handleLabelToggle(label._id)}
                           onClick={(e) => e.stopPropagation()}
                           className="small mx-2 my-1"
@@ -182,7 +211,15 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
                       );
                     })}
                     {labelSearch && !allLabels.some(l => l.name.toLowerCase() === labelSearch.toLowerCase()) && (
-                      <Button variant="link" size="sm" className="p-0 text-decoration-none mx-2 mt-2" onClick={handleCreateLabelClick}>
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="p-0 text-decoration-none mx-2 mt-2 w-100 text-start"
+                        onMouseDown={(e) => { // Use onMouseDown to trigger before onBlur/click issues
+                          e.preventDefault(); // Prevent focus loss
+                          handleCreateLabelClick(e);
+                        }}
+                      >
                         + Create "{labelSearch}"
                       </Button>
                     )}
@@ -190,10 +227,10 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
                 </Dropdown.Menu>
               </Dropdown>
 
-              <Button 
-                variant="link" 
-                size="sm" 
-                className={`${textColorClass} p-2`} 
+              <Button
+                variant="link"
+                size="sm"
+                className={`${textColorClass} p-2`}
                 onClick={(e) => { e.stopPropagation(); onArchive(note._id); }}
                 title={note.isArchived ? "Unarchive" : "Archive"}
               >
@@ -203,10 +240,10 @@ const NoteCard = ({ note, allLabels = [], onUpdate, onArchive, onTrash, onRestor
           )}
         </div>
         {!note.isTrash && (
-           <Button 
-            variant="link" 
-            size="sm" 
-            className={`${textColorClass} p-2`} 
+          <Button
+            variant="link"
+            size="sm"
+            className={`${textColorClass} p-2`}
             onClick={(e) => { e.stopPropagation(); onTrash(note._id); }}
             title="Trash"
           >
